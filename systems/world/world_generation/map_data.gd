@@ -43,6 +43,44 @@ const INFO := {
 	25: {"name": "ECHO GORGE", "kind": "gorge", "elev": 8.0, "amp": 6.0, "mtn": 60.0, "val": 45.0, "ice": 0.3, "fog": 0.008, "tint": Color(0.7, 0.82, 0.98)},
 }
 
+## Regional visual families. These give every territory a durable accent while
+## preserving the shared polar-world palette and the terrain-specific base tint.
+const ART_PROFILES := {
+	"core": {"accent": Color("#63C7DB"), "frame": Color("#164353"), "emission": 0.38},
+	"citadel": {"accent": Color("#78AFFF"), "frame": Color("#263C6A"), "emission": 0.42},
+	"pass": {"accent": Color("#A7D8EA"), "frame": Color("#31576A"), "emission": 0.30},
+	"valley": {"accent": Color("#76D6B2"), "frame": Color("#275B4D"), "emission": 0.32},
+	"ridge": {"accent": Color("#C4E5F3"), "frame": Color("#466B7D"), "emission": 0.30},
+	"peaks": {"accent": Color("#C4D3F2"), "frame": Color("#56617D"), "emission": 0.28},
+	"outpost": {"accent": Color("#F2C14E"), "frame": Color("#624F22"), "emission": 0.40},
+	"horizon": {"accent": Color("#F3F7F8"), "frame": Color("#76878C"), "emission": 0.20},
+	"harbor": {"accent": Color("#4CB9C5"), "frame": Color("#1E5360"), "emission": 0.36},
+	"basin": {"accent": Color("#55B8E8"), "frame": Color("#285E7E"), "emission": 0.44},
+	"fields": {"accent": Color("#E0EAF1"), "frame": Color("#5F7480"), "emission": 0.24},
+	"frontier": {"accent": Color("#A5D0A8"), "frame": Color("#3E6041"), "emission": 0.30},
+	"canyon": {"accent": Color("#C58C64"), "frame": Color("#654935"), "emission": 0.34},
+	"caves": {"accent": Color("#72B8B5"), "frame": Color("#315A5A"), "emission": 0.48},
+	"tunnels": {"accent": Color("#58A6B8"), "frame": Color("#294C55"), "emission": 0.50},
+	"village": {"accent": Color("#E1B36A"), "frame": Color("#665238"), "emission": 0.28},
+	"fortress": {"accent": Color("#D99A58"), "frame": Color("#5B4333"), "emission": 0.36},
+	"waste": {"accent": Color("#AAB2A8"), "frame": Color("#505851"), "emission": 0.20},
+	"lakes": {"accent": Color("#79CFF1"), "frame": Color("#315F74"), "emission": 0.42},
+	"shadow": {"accent": Color("#7D82A9"), "frame": Color("#34364F"), "emission": 0.52},
+	"range": {"accent": Color("#9DB2D5"), "frame": Color("#465269"), "emission": 0.34},
+	"plains": {"accent": Color("#D7E7E1"), "frame": Color("#61746E"), "emission": 0.22},
+	"highlands": {"accent": Color("#91C99A"), "frame": Color("#405B46"), "emission": 0.30},
+	"icefield": {"accent": Color("#8EDDF0"), "frame": Color("#3D7180"), "emission": 0.46},
+	"gorge": {"accent": Color("#B6A07D"), "frame": Color("#5B5042"), "emission": 0.32},
+}
+
+static func region_art(zone_id: int) -> Dictionary:
+	var info: Dictionary = INFO.get(zone_id, {})
+	var kind := str(info.get("kind", "core"))
+	var profile: Dictionary = ART_PROFILES.get(kind, ART_PROFILES["core"])
+	var result := profile.duplicate(true)
+	result["name"] = str(info.get("name", "UNKNOWN REGION"))
+	return result
+
 static func center(id: int) -> Vector2:
 	for row in ROWS:
 		for col in COLS:

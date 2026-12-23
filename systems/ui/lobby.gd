@@ -8,6 +8,7 @@ const CORE: PackedScene = preload("res://assets/environment/shelters/core.glb")
 const HUT: PackedScene = preload("res://assets/environment/shelters/hut.glb")
 const PEAKS: PackedScene = preload("res://assets/environment/terrain/polar_terrain.glb")
 const GARAGE_PANEL: PackedScene = preload("res://scenes/main/vehicle_garage_panel.tscn")
+const ART: Script = preload("res://systems/ui/art_direction.gd")
 
 var _hero: Node3D
 var _network_status: Label
@@ -55,13 +56,14 @@ func _button(text: String, color: Color, height: float, font: int) -> Button:
 	button.custom_minimum_size = Vector2(340, height)
 	button.add_theme_font_size_override("font_size", font)
 	button.add_theme_color_override("font_color", Color.WHITE)
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(14)
-	style.border_width_bottom = 6
-	style.border_color = color.darkened(0.35)
-	for state: String in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(state, style)
+	var edge := color.darkened(0.38)
+	var normal := ART.action_style(color, edge)
+	var hover := ART.action_style(color.lightened(0.12), edge.lightened(0.08))
+	var pressed := ART.action_style(color.darkened(0.10), edge)
+	pressed.content_margin_top = 2
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
 	return button
 
 func _menu() -> void:
@@ -73,25 +75,64 @@ func _menu() -> void:
 	_garage_panel.customization_submitted.connect(_on_garage_customization_submitted)
 	VehicleGarageAPI.inventory_loaded.connect(_on_garage_inventory_loaded)
 	VehicleGarageAPI.cosmetics_saved.connect(_on_garage_cosmetics_saved)
+	var backdrop := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.025, 0.055, 0.085, 0.14))
+	gradient.set_color(1, Color(0.025, 0.055, 0.085, 0.72))
+	gradient.add_point(0.62, Color(0.035, 0.105, 0.14, 0.32))
+	var backdrop_texture := GradientTexture2D.new()
+	backdrop_texture.gradient = gradient
+	backdrop_texture.fill = GradientTexture2D.FILL_RADIAL
+	backdrop_texture.fill_from = Vector2(0.62, 0.5)
+	backdrop_texture.fill_to = Vector2(1.0, 0.5)
+	backdrop_texture.width = 64
+	backdrop_texture.height = 64
+	backdrop.texture = backdrop_texture
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(backdrop)
 	var title := Label.new()
 	title.text = "FELLAGUE WORLD"
 	title.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2))
-	title.add_theme_constant_override("outline_size", 14)
-	title.add_theme_color_override("font_outline_color", Color(0.03, 0.1, 0.25))
-	title.position = Vector2(40, 24)
+	title.add_theme_font_size_override("font_size", 68)
+	title.add_theme_color_override("font_color", ART.GOLD_BRIGHT)
+	title.add_theme_constant_override("outline_size", 10)
+	title.add_theme_color_override("font_outline_color", ART.INK)
+	title.position = Vector2(38, 20)
 	layer.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "ARCTIC TACTICAL • GLOBAL BATTLE ROYALE"
+	subtitle.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	subtitle.position = Vector2(42, 96)
+	subtitle.add_theme_font_size_override("font_size", 16)
+	subtitle.add_theme_constant_override("character_spacing", 3)
+	subtitle.add_theme_color_override("font_color", ART.GLACIER_CYAN)
+	layer.add_child(subtitle)
+	var brand_bar := ColorRect.new()
+	brand_bar.color = ART.GOLD
+	brand_bar.position = Vector2(42, 122)
+	brand_bar.size = Vector2(270, 3)
+	brand_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(brand_bar)
 
+	var screen := get_viewport().get_visible_rect().size
+	var panel_width := clampf(screen.x * 0.34, 340.0, 430.0)
+	var panel_height := clampf(screen.y - 40.0, 520.0, 680.0)
+	if screen.x < 800.0:
+		panel_width = clampf(screen.x - 24.0, 300.0, 430.0)
+		panel_height = clampf(screen.y - 150.0, 420.0, 650.0)
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	panel.offset_left = -panel_width - 24.0
+	panel.offset_right = -24.0
+	panel.offset_top = -panel_height - 24.0
+	panel.offset_bottom = -24.0
+	panel.add_theme_stylebox_override("panel", ART.panel_style())
+	layer.add_child(panel)
 	var scroll := ScrollContainer.new()
-	layer.add_child(scroll)
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	scroll.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	scroll.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	scroll.offset_left = -430.0
-	scroll.offset_top = -520.0
-	scroll.offset_right = -30.0
-	scroll.offset_bottom = -24.0
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(scroll)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,6 +143,9 @@ func _menu() -> void:
 	_region_option = OptionButton.new()
 	_region_option.custom_minimum_size = Vector2(340, 54)
 	_region_option.add_theme_font_size_override("font_size", 22)
+	_region_option.add_theme_stylebox_override("normal", ART.field_style())
+	_region_option.add_theme_stylebox_override("hover", ART.field_style(Color(0.035, 0.10, 0.14, 0.96)))
+	_region_option.add_theme_stylebox_override("pressed", ART.field_style(Color(0.025, 0.07, 0.11, 0.96)))
 	var default_region_index := -1
 	var preferred_region_id := RegionDirectory.default_region_id()
 	for region: Variant in RegionDirectory.all_regions():
@@ -125,17 +169,23 @@ func _menu() -> void:
 	_auth_api_address.custom_minimum_size = Vector2(340, 48)
 	_auth_api_address.add_theme_font_size_override("font_size", 18)
 	_auth_api_address.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_auth_api_address.add_theme_stylebox_override("normal", ART.field_style())
+	_auth_api_address.add_theme_stylebox_override("focus", ART.field_style(Color(0.035, 0.10, 0.14, 0.96)))
 	_username_input = LineEdit.new()
 	_username_input.placeholder_text = "اسم المستخدم (3-24 حرفاً/رقماً)"
 	_username_input.custom_minimum_size = Vector2(340, 48)
 	_username_input.add_theme_font_size_override("font_size", 18)
 	_username_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_username_input.add_theme_stylebox_override("normal", ART.field_style())
+	_username_input.add_theme_stylebox_override("focus", ART.field_style(Color(0.035, 0.10, 0.14, 0.96)))
 	_password_input = LineEdit.new()
 	_password_input.placeholder_text = "كلمة المرور (10 أحرف على الأقل)"
 	_password_input.secret = true
 	_password_input.custom_minimum_size = Vector2(340, 48)
 	_password_input.add_theme_font_size_override("font_size", 18)
 	_password_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_password_input.add_theme_stylebox_override("normal", ART.field_style())
+	_password_input.add_theme_stylebox_override("focus", ART.field_style(Color(0.035, 0.10, 0.14, 0.96)))
 	var auth_buttons := HBoxContainer.new()
 	var login_button := _button("تسجيل الدخول", Color(0.08, 0.35, 0.55), 54, 21)
 	var register_button := _button("إنشاء حساب", Color(0.12, 0.42, 0.28), 54, 21)
@@ -153,16 +203,16 @@ func _menu() -> void:
 		if err != OK:
 			_network_status.text = "تعذر بدء إنشاء الحساب: %s" % error_string(err)
 	)
-	var connect_button := _button("ابدأ اللعب أونلاين", Color(0.08, 0.42, 0.32), 68, 28)
+	var connect_button := _button("ابدأ اللعب أونلاين", ART.SIGNAL_GREEN.darkened(0.28), 68, 28)
 	_connect_button = connect_button
 	_connect_button.disabled = _selected_region_id.is_empty()
-	var garage := _button("مرآب المركبات والتخصيص", Color(0.16, 0.32, 0.48), 58, 23)
+	var garage := _button("مرآب المركبات والتخصيص", ART.INK_BLUE.lightened(0.12), 58, 23)
 	garage.pressed.connect(func() -> void:
 		_garage_panel.open_garage())
-	var spectator := _button("مشاهدة المباريات والإعادات", Color(0.28, 0.22, 0.48), 58, 23)
+	var spectator := _button("مشاهدة المباريات والإعادات", Color("#263A55"), 58, 23)
 	spectator.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/spectator/spectator_viewer.tscn"))
-	var play := _button("ابدأ تدريباً محلياً", Color(1.0, 0.66, 0.05), 88, 42)
+	var play := _button("ابدأ تدريباً محلياً", ART.GOLD.darkened(0.12), 88, 42)
 	_play_button = play
 	_network_status = Label.new()
 	_network_status.text = "سجّل الدخول ثم اضغط ابدأ اللعب أونلاين؛ سنختار المباراة والسيرفر تلقائياً."
@@ -205,7 +255,9 @@ func _menu() -> void:
 	NetSession.status_changed.connect(_on_network_status)
 	NetSession.match_allocated.connect(_on_match_allocated)
 	NetSession.network_quality_changed.connect(_on_network_quality_changed)
+	var control_width := clampf(panel_width - 36.0, 260.0, 394.0)
 	for control: Control in [quality, sense, _region_option, _auth_api_address, _username_input, _password_input, auth_buttons, connect_button, garage, spectator, _network_status, play]:
+		control.custom_minimum_size.x = control_width
 		column.add_child(control)
 	_region_option.item_selected.connect(_on_region_selected)
 	AuthClient.authentication_finished.connect(_on_authentication_finished)

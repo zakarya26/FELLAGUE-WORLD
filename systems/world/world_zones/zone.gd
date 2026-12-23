@@ -639,15 +639,16 @@ func _build_region_identity() -> void:
 			# physical cover and firing windows just like runtime-generated buildings.
 			var interior_key := BuildingInterior.key_from_name(String(building.name), building.scene_file_path)
 			BuildingInterior.attach(building, interior_key, doors)
+	var art: Dictionary = MapData.region_art(id)
 	var accent := StandardMaterial3D.new()
-	accent.albedo_color = info["tint"].lerp(Color(0.08, 0.20, 0.30), 0.28)
+	accent.albedo_color = Color(art["accent"]).lerp(info["tint"], 0.18)
 	accent.metallic = 0.42
 	accent.roughness = 0.38
 	accent.emission_enabled = true
-	accent.emission = info["tint"]
-	accent.emission_energy_multiplier = 0.32
+	accent.emission = Color(art["accent"])
+	accent.emission_energy_multiplier = float(art["emission"])
 	var frame_material := StandardMaterial3D.new()
-	frame_material.albedo_color = Color(0.12, 0.19, 0.25)
+	frame_material.albedo_color = Color(art["frame"])
 	frame_material.metallic = 0.62
 	frame_material.roughness = 0.58
 	var gate_z := MapData.POI_HALF - 54.0

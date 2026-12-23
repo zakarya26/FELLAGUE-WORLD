@@ -300,8 +300,10 @@ func _draw_map(box: Rect2, names: bool) -> void:
 		for col in MapData.COLS:
 			var id: int = MapData.GRID[row][col]
 			var tint: Color = MapData.INFO[id]["tint"]
+			var region_art: Dictionary = MapData.region_art(id)
+			var identity_accent: Color = Color(region_art["accent"])
 			var rect := Rect2(box.position + Vector2(col, row) * MapData.ZONE * scale_map, Vector2(MapData.ZONE, MapData.ZONE) * scale_map)
-			draw_rect(rect.grow(-1.0), tint.darkened(0.25) if id != data["zone_id"] else tint)
+			draw_rect(rect.grow(-1.0), identity_accent.darkened(0.42) if id != data["zone_id"] else identity_accent)
 			# Clear cell borders make the 5 x 5 regional layout readable at a glance.
 			draw_rect(rect.grow(-1.0), Color(0.88, 0.96, 1.0, 0.72), false, 1.5 if names else 0.8)
 			if names:

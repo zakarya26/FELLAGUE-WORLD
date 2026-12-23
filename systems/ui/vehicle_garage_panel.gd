@@ -6,6 +6,8 @@ extends Control
 signal inventory_requested
 signal customization_submitted(vehicle_id: String, paint_id: String, rim_id: String, decal_id: String, sequence: int)
 
+const ART: Script = preload("res://systems/ui/art_direction.gd")
+
 const PAINT_IDS := ["factory_white", "arctic_blue", "forest_green", "desert_tan", "signal_red", "graphite", "matte_black"]
 const RIM_IDS := ["factory", "black", "bronze", "white"]
 const DECAL_IDS := ["none", "unit_stripe", "arctic_rescue", "field_ops"]
@@ -63,7 +65,7 @@ func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.025, 0.045, 0.88)
+	shade.color = Color(0.015, 0.025, 0.045, 0.92)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var panel := PanelContainer.new()
@@ -72,12 +74,7 @@ func _build_ui() -> void:
 	panel.size = Vector2(660, 660)
 	panel.custom_minimum_size = Vector2(560, 620)
 	add_child(panel)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.09, 0.14, 0.98)
-	style.set_corner_radius_all(20)
-	style.set_border_width_all(2)
-	style.border_color = Color(0.22, 0.48, 0.66)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", ART.panel_style(Color(0.055, 0.09, 0.14, 0.98), ART.POLAR_BLUE))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
@@ -91,6 +88,9 @@ func _build_ui() -> void:
 	var close := Button.new()
 	close.text = "إغلاق"
 	close.custom_minimum_size = Vector2(100, 48)
+	close.add_theme_stylebox_override("normal", ART.action_style(Color("#263A55"), Color("#172638")))
+	close.add_theme_stylebox_override("hover", ART.action_style(Color("#36516A"), Color("#263A55")))
+	close.add_theme_stylebox_override("pressed", ART.action_style(Color("#1E3448"), Color("#152736")))
 	close.pressed.connect(close_garage)
 	header.add_child(close)
 	column.add_child(header)
@@ -121,6 +121,9 @@ func _build_ui() -> void:
 	_apply_button.text = "حفظ التخصيص"
 	_apply_button.custom_minimum_size = Vector2(0, 58)
 	_apply_button.disabled = true
+	_apply_button.add_theme_stylebox_override("normal", ART.action_style(ART.GOLD.darkened(0.12), ART.GOLD.darkened(0.38)))
+	_apply_button.add_theme_stylebox_override("hover", ART.action_style(ART.GOLD_BRIGHT, ART.GOLD.darkened(0.32)))
+	_apply_button.add_theme_stylebox_override("pressed", ART.action_style(ART.GOLD.darkened(0.20), ART.GOLD.darkened(0.42)))
 	_apply_button.pressed.connect(_submit_customization)
 	column.add_child(_apply_button)
 
@@ -134,6 +137,8 @@ func _add_option(parent: VBoxContainer, caption: String, ids: Array) -> OptionBu
 	var option := OptionButton.new()
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	option.custom_minimum_size = Vector2(0, 48)
+	option.add_theme_stylebox_override("normal", ART.field_style())
+	option.add_theme_stylebox_override("hover", ART.field_style(Color(0.035, 0.10, 0.14, 0.96)))
 	for item: Variant in ids:
 		option.add_item(str(item))
 	row.add_child(option)
