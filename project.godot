@@ -10,6 +10,7 @@ run/main_scene="res://scenes/main/lobby.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
+GameAudio="*res://systems/audio/game_audio.gd"
 AuthClient="*res://systems/network/auth_client.gd"
 NetSession="*res://systems/network/network_session.gd"
 MatchmakingClient="*res://systems/network/matchmaking_client.gd"

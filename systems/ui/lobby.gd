@@ -53,6 +53,7 @@ func _button(text: String, color: Color, height: float, font: int) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(func() -> void: GameAudio.play_ui(hash(text)))
 	button.custom_minimum_size = Vector2(340, height)
 	button.add_theme_font_size_override("font_size", font)
 	button.add_theme_color_override("font_color", Color.WHITE)

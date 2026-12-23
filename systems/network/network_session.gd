@@ -17,6 +17,7 @@ signal elimination_received(event: Dictionary)
 signal match_finished(match_id: String, winner_peer_id: int)
 signal network_quality_changed(rtt_ms: float, jitter_ms: float, packet_loss_percent: float)
 signal authoritative_player_state_restored(snapshot: Dictionary)
+signal safe_zone_snapshot_received(snapshot: Dictionary)
 
 const DEFAULT_PORT := 24580
 const RegionDirectory = preload("res://systems/network/region_directory.gd")
@@ -32,6 +33,7 @@ const HISTORY_MAX_LATEST_AGE_SECONDS := 0.20
 const SERVER_RTT_PROBE_INTERVAL := 2.0
 const QUALITY_PROBE_TIMEOUT := 6.0
 const DISCONNECT_GRACE_SECONDS := 45.0
+const SAFE_ZONE_PHASES := [[7000.0, 150.0, 150.0, 2.0], [4500.0, 45.0, 90.0, 4.0], [2600.0, 35.0, 75.0, 6.0], [1300.0, 25.0, 60.0, 9.0], [500.0, 15.0, 45.0, 14.0]]
 const MAX_AUTH_MOVE_SPEED := 12.0
 const MAX_AUTH_VERTICAL_SPEED := 18.0
 const STANCE_HITBOX_TRANSITION_SECONDS := 0.18
@@ -139,6 +141,10 @@ var _disconnect_sweep_timer: float = 0.0
 var _disconnected_accounts: Dictionary = {}
 var _auto_reconnect_pending: bool = false
 var _auto_reconnect_attempts: int = 0
+var _match_elapsed: float = 0.0
+var _safe_zone_last_broadcast: float = -1.0
+var _safe_zone_circles: Array = []
+var _safe_zone_damage_timer: float = 0.0
 
 # Server-owned loot and match inventory. Clients submit IDs only; positions and
 # item quantities are always selected/validated by the server.
@@ -186,6 +192,7 @@ func _process(delta: float) -> void:
 			if human_peer_ids.size() >= MAX_PLAYERS or _queue_elapsed >= QUEUE_SECONDS:
 				_allocate_match()
 		elif match_started:
+			_match_elapsed += delta
 			_process_server_reloads()
 			_bot_ai_timer += delta
 			if _bot_ai_timer >= 0.20:
@@ -196,6 +203,12 @@ func _process(delta: float) -> void:
 			if _state_send_timer >= STATE_SEND_INTERVAL:
 				_state_send_timer = 0.0
 				_broadcast_authoritative_states()
+				_broadcast_safe_zone_snapshot()
+			_safe_zone_damage_timer += delta
+			if _safe_zone_damage_timer >= 0.5:
+				var zone_step := _safe_zone_damage_timer
+				_safe_zone_damage_timer = 0.0
+				_process_server_safe_zone_damage(zone_step)
 	else:
 		_process_network_quality(delta)
 
@@ -763,12 +776,108 @@ func _rpc_receive_authoritative_restore(payload: Dictionary) -> void:
 	player_inventory_changed.emit(multiplayer.get_unique_id(), _client_inventory.duplicate(true))
 	player_loadout_changed.emit(multiplayer.get_unique_id(), _client_loadouts[multiplayer.get_unique_id()].duplicate(true))
 
+func _initialize_safe_zone() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(_match_id)
+	var center := Vector2(rng.randf_range(-120.0, 120.0), rng.randf_range(-120.0, 120.0))
+	var radius := 9000.0
+	_safe_zone_circles = [[center, radius]]
+	for phase: Array in SAFE_ZONE_PHASES:
+		var next_radius := float(phase[0])
+		var slack := minf(maxf(radius - next_radius, 0.0) * 0.18, 1100.0)
+		center += Vector2.from_angle(rng.randf() * TAU) * rng.randf() * slack
+		radius = next_radius
+		_safe_zone_circles.append([center, radius])
+
+func _server_safe_zone_state(t: float) -> Dictionary:
+	var clock := maxf(t - 20.0, 0.0)
+	for k in SAFE_ZONE_PHASES.size():
+		var from: Array = _safe_zone_circles[k]
+		var to: Array = _safe_zone_circles[k + 1]
+		var phase: Array = SAFE_ZONE_PHASES[k]
+		if clock < float(phase[1]):
+			return {"center": from[0], "radius": float(from[1]), "next_center": to[0],
+				"next_radius": float(to[1]), "damage": 0.0 if k == 0 else float(SAFE_ZONE_PHASES[k - 1][3]),
+				"status": "waiting", "timer": float(phase[1]) - clock}
+		clock -= float(phase[1])
+		if clock < float(phase[2]):
+			var factor := clock / float(phase[2])
+			return {"center": (from[0] as Vector2).lerp(to[0] as Vector2, factor),
+				"radius": lerpf(float(from[1]), float(to[1]), factor),
+				"next_center": to[0], "next_radius": float(to[1]),
+				"damage": float(phase[3]), "status": "moving", "timer": float(phase[2]) - clock}
+		clock -= float(phase[2])
+	var last: Array = _safe_zone_circles[_safe_zone_circles.size() - 1]
+	return {"center": last[0], "radius": float(last[1]), "next_center": last[0],
+		"next_radius": float(last[1]), "damage": float(SAFE_ZONE_PHASES[-1][3]),
+		"status": "final", "timer": 0.0}
+
+func _broadcast_safe_zone_snapshot() -> void:
+	if not match_started or _safe_zone_circles.is_empty():
+		return
+	if _match_elapsed - _safe_zone_last_broadcast < 1.0:
+		return
+	_safe_zone_last_broadcast = _match_elapsed
+	var state := _server_safe_zone_state(_match_elapsed)
+	_rpc_receive_safe_zone_snapshot.rpc(state)
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_receive_safe_zone_snapshot(snapshot: Dictionary) -> void:
+	if is_server:
+		return
+	var center: Variant = snapshot.get("center", null)
+	var next_center: Variant = snapshot.get("next_center", null)
+	if not center is Vector2 or not next_center is Vector2:
+		return
+	safe_zone_snapshot_received.emit({
+		"center": center,
+		"radius": clampf(float(snapshot.get("radius", 9000.0)), 500.0, 9000.0),
+		"next_center": next_center,
+		"next_radius": clampf(float(snapshot.get("next_radius", 9000.0)), 500.0, 9000.0),
+		"damage": clampf(float(snapshot.get("damage", 0.0)), 0.0, 14.0),
+		"status": str(snapshot.get("status", "waiting")),
+		"timer": maxf(float(snapshot.get("timer", 0.0)), 0.0)
+	})
+
+func _process_server_safe_zone_damage(step_seconds: float) -> void:
+	if not match_started or _safe_zone_circles.is_empty():
+		return
+	var state := _server_safe_zone_state(_match_elapsed)
+	var damage_per_second := float(state["damage"])
+	if damage_per_second <= 0.0:
+		return
+	var center: Vector2 = state["center"]
+	var radius := float(state["radius"])
+	for peer_key in _server_combat.keys():
+		var peer_id := int(peer_key)
+		var combat: Dictionary = _server_combat[peer_key]
+		if not bool(combat.get("alive", false)):
+			continue
+		var player_state: Dictionary = _server_states.get(peer_id, {})
+		var position: Variant = player_state.get("position", null)
+		if not position is Vector3:
+			continue
+		var flat := Vector2(position.x, position.z)
+		if flat.distance_to(center) <= radius:
+			continue
+		var health_before := maxf(0.0, float(combat.get("health", 100.0)))
+		var health_after := maxf(0.0, health_before - damage_per_second * step_seconds)
+		combat["health"] = health_after
+		combat["alive"] = health_after > 0.0
+		_server_combat[peer_id] = combat
+		if health_after <= 0.0:
+			_finalize_player_elimination(peer_id, 0, "storm")
+
 func _allocate_match() -> void:
 	if match_started or _match_closed or human_peer_ids.is_empty():
 		return
 	match_started = true
 	queued = false
 	_match_id = "%s_%d_%d_%d" % [server_region_id, int(Time.get_unix_time_from_system()), OS.get_process_id(), randi()]
+	_match_elapsed = 0.0
+	_safe_zone_last_broadcast = -1.0
+	_safe_zone_damage_timer = 0.0
+	_initialize_safe_zone()
 	_match_accounts_by_peer.clear()
 	_match_kills_by_peer.clear()
 	_match_assists_by_peer.clear()

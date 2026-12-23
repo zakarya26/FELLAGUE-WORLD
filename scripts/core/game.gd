@@ -133,9 +133,15 @@ var _spectator_candidate_ids: Array[int] = []
 var _spectator_cursor: int = 0
 var _elimination_feed: Label
 var _elimination_feed_lines: Array[String] = []
+var _replicated_safe_zone: Dictionary = {}
+var _weapon_audio_cooldown: float = 0.0
+var _footstep_audio_cooldown: float = 0.0
+var _last_safe_zone_status: String = ""
 
 func _ready() -> void:
 	randomize()
+	if not NetSession.safe_zone_snapshot_received.is_connected(_on_safe_zone_snapshot):
+		NetSession.safe_zone_snapshot_received.connect(_on_safe_zone_snapshot)
 	# Offline training owns local AI. In online matches all bots are simulated by
 	# the dedicated server and arrive through authoritative state replication.
 	if NetSession.connected and NetSession.match_started:
@@ -657,6 +663,13 @@ void fragment() {
 	add_child(zone_ring)
 
 # ------------------------------------------------------------------ safe zone
+func _on_safe_zone_snapshot(snapshot: Dictionary) -> void:
+	_replicated_safe_zone = snapshot.duplicate(true)
+	var status := str(snapshot.get("status", ""))
+	if status != _last_safe_zone_status and status == "moving":
+		GameAudio.play_zone(int(_time * 10.0))
+	_last_safe_zone_status = status
+
 func _plan_zone() -> void:
 	var c := Vector2(randf_range(-120.0, 120.0), randf_range(-120.0, 120.0))
 	var r := INITIAL_ZONE_RADIUS
@@ -671,6 +684,16 @@ func _plan_zone() -> void:
 
 ## Current circle, the next circle and the damage, from the match clock.
 func _zone_state(t: float) -> Dictionary:
+	if NetSession.connected and not _replicated_safe_zone.is_empty():
+		return {
+			"c": _replicated_safe_zone["center"],
+			"r": _replicated_safe_zone["radius"],
+			"nc": _replicated_safe_zone["next_center"],
+			"nr": _replicated_safe_zone["next_radius"],
+			"dmg": _replicated_safe_zone["damage"],
+			"zone_status": _replicated_safe_zone["status"],
+			"zone_timer": _replicated_safe_zone["timer"],
+		}
 	var clock := t
 	for k in PHASES.size():
 		var from: Array = _circles[k]
@@ -935,6 +958,8 @@ func _physics_process(delta: float) -> void:
 			_loading_text.text = "جاري تجهيز تصادم الأرض..." if world.all_pois_built() else "جاري تجهيز مناطق أنتاركتيكا: %d / 25" % int(round(world.poi_progress() * 25.0))
 		return
 	_time += delta
+	_weapon_audio_cooldown = maxf(0.0, _weapon_audio_cooldown - delta)
+	_footstep_audio_cooldown = maxf(0.0, _footstep_audio_cooldown - delta)
 	if NetSession.connected and NetSession.match_started:
 		_network_state_timer += delta
 		if _network_state_timer >= 0.05:
@@ -1049,10 +1074,16 @@ func _player_brain(delta: float) -> void:
 	player.sprinting = _auto_run or stick.y < -0.93 and not player.aiming
 	if firing and player.armed:
 		player.shooting = 0.4
+		if _weapon_audio_cooldown <= 0.0:
+			GameAudio.play_weapon(int(player.net_id) + int(_time * 100.0))
+			_weapon_audio_cooldown = 0.10
 	var kick := player.take_kick()
 	_pitch = clampf(_pitch + deg_to_rad(kick.x), -1.2, 0.6)
 	_yaw -= deg_to_rad(kick.y)
 	player.move = Vector3.ZERO if _over else Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, _yaw)
+	if player.mode == Actor.Mode.GROUND and player.alive and player.move.length() > 0.18 and _footstep_audio_cooldown <= 0.0:
+		GameAudio.play_footstep(int(_time * 8.0) + player.net_id)
+		_footstep_audio_cooldown = 0.30 if player.sprinting else 0.48
 	# nearest pickup first, then doors and windows
 	_action = {}
 	if player.mode == Actor.Mode.GROUND and player.alive and not player.vaulting:
