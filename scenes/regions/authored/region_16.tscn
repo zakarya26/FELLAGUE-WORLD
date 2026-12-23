@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/shelters/polar_habitat.glb" id="b1"]
+[ext_resource type="PackedScene" path="res://assets/environment/shelters/polar_habitat.glb" id="b2"]
+[ext_resource type="PackedScene" path="res://assets/environment/facilities/polar_greenhouse.glb" id="b3"]
+
+[node name="AuthoredRegion16" type="Node3D"]
+
+[node name="village_home_a" parent="." instance=ExtResource("b1")]
+position = Vector3(0.0, 0.0, -365.0)
+rotation = Vector3(0.0, 0.0000, 0.0)
+
+[node name="village_home_b" parent="." instance=ExtResource("b2")]
+position = Vector3(-365.0, 0.0, 0.0)
+rotation = Vector3(0.0, 1.5708, 0.0)
+
+[node name="village_greenhouse" parent="." instance=ExtResource("b3")]
+position = Vector3(365.0, 0.0, 0.0)
+rotation = Vector3(0.0, -1.5708, 0.0)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InventoryItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/inventory/inventory_item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"backpack_large"
+display_name = "Large Backpack"
+category = 3
+max_stack = 1
+unit_weight = 1.8
+equipment_slot = 3
+world_model_path = "res://assets/equipment/backpack_large.glb"

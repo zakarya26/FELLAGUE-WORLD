@@ -1,0 +1,91 @@
+{
+  "default_region": "mena",
+  "regions": [
+    {
+      "id": "mena",
+      "name": "الشرق الأوسط وشمال إفريقيا",
+      "short_name": "MENA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "europe",
+      "name": "أوروبا",
+      "short_name": "EUROPE",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "north_america",
+      "name": "أمريكا الشمالية",
+      "short_name": "NORTH AMERICA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "south_america",
+      "name": "أمريكا الجنوبية",
+      "short_name": "SOUTH AMERICA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "south_asia",
+      "name": "جنوب آسيا",
+      "short_name": "SOUTH ASIA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "east_asia",
+      "name": "شرق آسيا",
+      "short_name": "EAST ASIA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "southeast_asia",
+      "name": "جنوب شرق آسيا",
+      "short_name": "SOUTHEAST ASIA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    },
+    {
+      "id": "oceania",
+      "name": "أوقيانوسيا",
+      "short_name": "OCEANIA",
+      "endpoint": "",
+      "port": 24580,
+      "enabled": true,
+      "auth_endpoint": "",
+      "matchmaking_endpoint": ""
+    }
+  ],
+  "deployment_note": "Worldwide region directory. Every enabled region requires its own deployed public dedicated-server endpoint; blank endpoints are not live and require deployment.",
+  "account_service_note": "Deploy an account/auth service per region or a deliberately designed globally available identity service. Keep auth_endpoint blank until HTTPS is provisioned.",
+  "matchmaking_note": "Players press Play once. The client calls the configured matchmaking gateway; no player-facing server browser, host entry, or per-server selection. Regional account identity remains bound to its configured auth region until global identity federation is deployed.",
+  "selection_policy": "Server and match selection are automatic inside matchmaking. The account region is currently selected during account registration/login; do not ask players to browse individual servers.",
+  "scaling_policy": "unbounded_dynamic_region_directory",
+  "directory_contract": "The regions array is an editable deployment registry, not a fixed list or maximum. Add any number of unique region IDs and independent endpoints; clients discover enabled entries at startup."
+}

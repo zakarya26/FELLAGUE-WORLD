@@ -1,0 +1,236 @@
+{
+ "moves": {
+  "assets/mobile/body.glb": "assets/characters/player/body.glb",
+  "assets/mobile/head.glb": "assets/characters/player/head.glb",
+  "assets/mobile/shirt.glb": "assets/characters/clothing/shirt.glb",
+  "assets/mobile/pants.glb": "assets/characters/clothing/pants.glb",
+  "assets/mobile/boots.glb": "assets/characters/clothing/boots.glb",
+  "assets/props/rifle.glb": "assets/weapons/rifle.glb",
+  "assets/props/smg.glb": "assets/weapons/smg.glb",
+  "assets/props/shotgun.glb": "assets/weapons/shotgun.glb",
+  "assets/props/sniper.glb": "assets/weapons/sniper.glb",
+  "assets/props/pistol.glb": "assets/weapons/pistol.glb",
+  "assets/props/holster.glb": "assets/weapons/holster.glb",
+  "assets/props/parachute.glb": "assets/characters/equipment/parachute.glb",
+  "assets/props/plane.glb": "assets/vehicles/plane.glb",
+  "assets/props/polar_terrain.glb": "assets/environment/terrain/polar_terrain.glb",
+  "assets/props/snow_rock.glb": "assets/environment/rocks/snow_rock.glb",
+  "assets/props/ice_shards.glb": "assets/environment/ice/ice_shards.glb",
+  "assets/props/glacier.glb": "assets/environment/ice/glacier.glb",
+  "assets/props/lake.glb": "assets/environment/lakes/lake.glb",
+  "assets/props/cave.glb": "assets/environment/caves/cave.glb",
+  "assets/props/hut.glb": "assets/environment/shelters/hut.glb",
+  "assets/props/tower.glb": "assets/environment/shelters/tower.glb",
+  "assets/props/core.glb": "assets/environment/shelters/core.glb",
+  "assets/props/crate.glb": "assets/environment/props/crate.glb",
+  "assets/props/barrel.glb": "assets/environment/props/barrel.glb",
+  "assets/props/container_red.glb": "assets/environment/props/container_red.glb",
+  "assets/props/container_blue.glb": "assets/environment/props/container_blue.glb",
+  "assets/props/door.glb": "assets/environment/props/door.glb",
+  "assets/props/snow_wall.glb": "assets/environment/props/snow_wall.glb",
+  "assets/props/ammo_box.glb": "assets/environment/props/ammo_box.glb",
+  "assets/props/heatpack.glb": "assets/environment/props/heatpack.glb",
+  "assets/props/medkit.glb": "assets/environment/props/medkit.glb",
+  "scripts/game/game.gd": "scripts/core/game.gd",
+  "scripts/game/world.gd": "systems/world/world_manager/world.gd",
+  "scripts/world/world_config.gd": "systems/world/world_generation/world_config.gd",
+  "scripts/game/map_data.gd": "systems/world/world_generation/map_data.gd",
+  "scripts/game/zone.gd": "systems/world/world_zones/zone.gd",
+  "scripts/world/terrain_manager.gd": "systems/terrain/terrain_manager/terrain_manager.gd",
+  "scripts/world/terrain_chunk.gd": "systems/terrain/terrain_manager/terrain_chunk.gd",
+  "scripts/world/terrain_height.gd": "systems/terrain/terrain_generation/terrain_height.gd",
+  "scripts/world/terrain_features.gd": "systems/terrain/terrain_generation/terrain_features.gd",
+  "scripts/game/actor.gd": "systems/character/player/actor.gd",
+  "scripts/character/fellague_character.gd": "systems/character/skeleton/fellague_character.gd",
+  "scripts/animation/breathing_modifier.gd": "systems/character/animation/breathing_modifier.gd",
+  "scripts/game/weapons.gd": "systems/combat/weapons/weapons.gd",
+  "scripts/game/touch_controls.gd": "systems/controls/mobile/touch_controls.gd",
+  "scripts/game/door.gd": "systems/interaction/door.gd",
+  "scripts/game/lobby.gd": "systems/ui/lobby.gd",
+  "scripts/game/settings.gd": "systems/optimization/settings.gd",
+  "scenes/game/lobby.tscn": "scenes/main/lobby.tscn",
+  "scenes/game/arantika.tscn": "scenes/world/arantika.tscn",
+  "scenes/character/fellague_character.tscn": "scenes/characters/player/fellague_character.tscn",
+  "CHANGES_v1_2.md": "documentation/CHANGES_v1_2.md",
+  "CHARACTER_INSPECTION_REPORT.md": "documentation/CHARACTER_INSPECTION_REPORT.md",
+  "WORLD_SYSTEM.md": "documentation/WORLD_SYSTEM.md"
+ },
+ "referenced_by": {
+  "assets/mobile/body.glb": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "assets/mobile/head.glb": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "assets/mobile/shirt.glb": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "assets/mobile/pants.glb": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "assets/mobile/boots.glb": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "assets/props/rifle.glb": [
+   "scripts/game/weapons.gd"
+  ],
+  "assets/props/smg.glb": [
+   "scripts/game/weapons.gd"
+  ],
+  "assets/props/shotgun.glb": [
+   "scripts/game/weapons.gd"
+  ],
+  "assets/props/sniper.glb": [
+   "scripts/game/weapons.gd"
+  ],
+  "assets/props/pistol.glb": [
+   "scripts/game/weapons.gd"
+  ],
+  "assets/props/holster.glb": [
+   "scripts/game/actor.gd"
+  ],
+  "assets/props/parachute.glb": [
+   "scripts/game/actor.gd"
+  ],
+  "assets/props/plane.glb": [
+   "scripts/game/game.gd"
+  ],
+  "assets/props/polar_terrain.glb": [
+   "scripts/game/lobby.gd"
+  ],
+  "assets/props/snow_rock.glb": [
+   "scripts/game/zone.gd",
+   "scripts/world/terrain_features.gd"
+  ],
+  "assets/props/ice_shards.glb": [
+   "scripts/game/zone.gd",
+   "scripts/world/terrain_features.gd"
+  ],
+  "assets/props/glacier.glb": [
+   "scripts/game/zone.gd",
+   "scripts/world/terrain_features.gd"
+  ],
+  "assets/props/lake.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/cave.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/hut.glb": [
+   "scripts/game/lobby.gd",
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/tower.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/core.glb": [
+   "scripts/game/lobby.gd",
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/crate.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/barrel.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/container_red.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/container_blue.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/door.glb": [
+   "scripts/game/door.gd"
+  ],
+  "assets/props/snow_wall.glb": [
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/ammo_box.glb": [
+   "scripts/game/game.gd",
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/heatpack.glb": [
+   "scripts/game/game.gd",
+   "scripts/game/zone.gd"
+  ],
+  "assets/props/medkit.glb": [
+   "scripts/game/game.gd",
+   "scripts/game/zone.gd"
+  ],
+  "scripts/game/game.gd": [
+   "scenes/game/arantika.tscn"
+  ],
+  "scripts/game/world.gd": [
+   "scripts/game/game.gd"
+  ],
+  "scripts/world/world_config.gd": [
+   "scripts/game/world.gd",
+   "scripts/world/terrain_chunk.gd",
+   "scripts/world/terrain_features.gd",
+   "scripts/world/terrain_manager.gd"
+  ],
+  "scripts/game/map_data.gd": [
+   "scripts/game/game.gd",
+   "scripts/game/touch_controls.gd",
+   "scripts/game/world.gd",
+   "scripts/game/zone.gd",
+   "scripts/world/terrain_features.gd",
+   "scripts/world/terrain_height.gd"
+  ],
+  "scripts/game/zone.gd": [],
+  "scripts/world/terrain_manager.gd": [
+   "scripts/game/world.gd"
+  ],
+  "scripts/world/terrain_chunk.gd": [
+   "scripts/world/terrain_manager.gd"
+  ],
+  "scripts/world/terrain_height.gd": [
+   "scripts/game/world.gd",
+   "scripts/game/zone.gd",
+   "scripts/world/terrain_chunk.gd",
+   "scripts/world/terrain_features.gd"
+  ],
+  "scripts/world/terrain_features.gd": [
+   "scripts/world/terrain_chunk.gd"
+  ],
+  "scripts/game/actor.gd": [],
+  "scripts/character/fellague_character.gd": [
+   "scenes/character/fellague_character.tscn"
+  ],
+  "scripts/animation/breathing_modifier.gd": [
+   "scripts/character/fellague_character.gd"
+  ],
+  "scripts/game/weapons.gd": [
+   "scripts/game/actor.gd",
+   "scripts/game/game.gd",
+   "scripts/game/zone.gd"
+  ],
+  "scripts/game/touch_controls.gd": [
+   "scripts/game/game.gd"
+  ],
+  "scripts/game/door.gd": [
+   "scripts/game/zone.gd"
+  ],
+  "scripts/game/lobby.gd": [
+   "scenes/game/lobby.tscn"
+  ],
+  "scripts/game/settings.gd": [
+   "scripts/game/game.gd",
+   "scripts/game/lobby.gd"
+  ],
+  "scenes/game/lobby.tscn": [
+   "project.godot",
+   "scripts/game/game.gd"
+  ],
+  "scenes/game/arantika.tscn": [
+   "scripts/game/lobby.gd"
+  ],
+  "scenes/character/fellague_character.tscn": [
+   "scripts/game/actor.gd",
+   "scripts/game/lobby.gd"
+  ],
+  "CHANGES_v1_2.md": [],
+  "CHARACTER_INSPECTION_REPORT.md": [],
+  "WORLD_SYSTEM.md": []
+ }
+}

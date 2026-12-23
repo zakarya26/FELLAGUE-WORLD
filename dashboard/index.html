@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>FELLAGUE WORLD · Fleet Control</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header><div><p class="eyebrow">FELLAGUE WORLD / OPERATIONS</p><h1>Global Fleet Control</h1><p class="muted">Live infrastructure overview · operator access</p></div><span id="connection" class="badge">Disconnected</span></header>
+<main>
+<section class="panel access"><h2>Secure operator session</h2><div class="controls"><label>Admin API base URL<input id="apiBase" type="url" placeholder="https://fleet.example.com" autocomplete="url"></label><label>Admin bearer token<input id="token" type="password" autocomplete="off" spellcheck="false"></label><label>Operator ID<input id="adminId" maxlength="80" placeholder="operator-id" autocomplete="off"></label><button id="connect">Connect</button><button id="clear" class="secondary">Clear session</button></div><p class="hint">Token stays in page memory only and is never saved to browser storage. Use HTTPS in production.</p></section>
+<section class="stats" id="stats" aria-live="polite"></section>
+<section class="panel"><div class="section-head"><h2>Regions & servers</h2><button id="refresh" class="secondary">Refresh</button></div><div id="regions" class="region-grid"><p class="muted">Connect to load fleet data.</p></div></section>
+<section class="panel"><h2>Administrative action</h2><div class="controls actions"><label>Region<input id="actionRegion" maxlength="128" placeholder="region-id"></label><label>Server ID<input id="actionServer" maxlength="128" placeholder="server-id"></label><label>Action<select id="actionName"><option value="pause_server">Pause server</option><option value="resume_server">Resume server</option><option value="drain_server">Drain server</option><option value="restart_server">Restart server</option></select></label><button id="execute">Review & execute</button></div><p id="actionStatus" class="hint" role="status"></p></section>
+<section class="panel"><h2>Administrative audit</h2><div id="audit" class="table-wrap"><p class="muted">Connect to load audit events.</p></div></section>
+<footer>Control-plane visibility only. This dashboard does not select player regions or move active matches.</footer>
+</main>
+</body></html>

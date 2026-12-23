@@ -1,0 +1,23 @@
+{
+  "version": "v1.22",
+  "purpose": "Pin the reviewed v1.22 construction-zone clearance correction and preserve all prior cumulative text evolution.",
+  "files": {
+    "documentation/WORLD_SYSTEM.md": "341154c7fd50f2847398d0f61f41d887c14e405c4800a5ed2fefd170ac05408a",
+    "scripts/core/game.gd": "66eb2488eb0141161b07f5ad0810b533d1b0bbbc85bb4094e6ca1dd84dc3f59f",
+    "systems/character/player/actor.gd": "d88cbb2f2075f8269e57d83034ceff3f50fcc0cf55fdc7dc5eab4bda4a579027",
+    "systems/controls/mobile/touch_controls.gd": "12b874289bb4913c32984a2e4aba35e6292493fd5829a93d5d9af2c79d44c36b",
+    "systems/optimization/settings.gd": "de93c4e45db5ddabed531d67dea31117fc7aba900784ee6de77c15e3784904bb",
+    "systems/terrain/terrain_generation/terrain_features.gd": "4b676a0db345a10e2ea09f42408014c0c590d250d9402f57bf4813372c43d3a6",
+    "systems/terrain/terrain_generation/terrain_height.gd": "d90704efb21fe181846e306cce1eb1ca80b1bbd58c63ec2d7bd57f013c3323d2",
+    "systems/terrain/terrain_manager/terrain_chunk.gd": "87de5af95b9c004de852cce8b39ad0e282d81c0180be9bc250cb50d6b4a966eb",
+    "systems/terrain/terrain_manager/terrain_manager.gd": "82f2516863b4a72f6daab5ce85d247be50b25de2a1ab80b3051d93633346a3fe",
+    "systems/ui/lobby.gd": "793b942c50c016f6b1fe29bbafad14e8640f82c143e27b8e30889025503c091c",
+    "systems/world/world_generation/map_data.gd": "f00936a5c7dba9a6d604a7524faa4e24f1fbe79de4634a275a9ef12b4d476c77",
+    "systems/world/world_generation/world_config.gd": "b43c1aa7680d946b482734f462eab591092b369570f0c090665668c1b9492673",
+    "systems/world/world_manager/world.gd": "c0928e01ee9f2ca575ef9063720447b2383fb4e8a773dcdf030fdc1b64361800",
+    "systems/world/world_zones/zone.gd": "9701d396fde14dc0b5fc01ca69b287291dd5fb9063ebfba71d07f1a39db7ae24",
+    "tools/static_check.py": "99d2ea90a5d7b53f15215ea5baddf7ffa21c2cf37402ea3e0697936a822d9837",
+    "tools/verify_reorg.py": "1f3143af2f3d1f82662606d65bb986123ffc4bb4ee4da3915ffabc10d3e3a4cb",
+    "TEST_REPORT_v1_22.md": "b9edb7171e815ab1c5f77e1e23267838b620de9dbe629a83843564690c8e95c6"
+  }
+}
