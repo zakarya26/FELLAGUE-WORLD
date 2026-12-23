@@ -1,0 +1,26 @@
+{
+  "version": "v1.32",
+  "purpose": "Pin cumulative approved evolution through v1.32: Sig P228 pistol model, soft round FX (snow, muzzle flash, tracer), animated safe-zone wall, bloom and cascaded sun shadows.",
+  "files": {
+    "documentation/WORLD_SYSTEM.md": "341154c7fd50f2847398d0f61f41d887c14e405c4800a5ed2fefd170ac05408a",
+    "scripts/core/game.gd": "40b062838665205496b07390e056c23062950ed3287a6329d4fcee8c175ee5d4",
+    "systems/character/player/actor.gd": "2f67d267f96f1b4c7a4363f8c678067019357f8a23b03767190ad49cab379c46",
+    "systems/controls/mobile/touch_controls.gd": "12b874289bb4913c32984a2e4aba35e6292493fd5829a93d5d9af2c79d44c36b",
+    "systems/optimization/settings.gd": "d21f6bca52264be5446fad9557be2cbf0b0c4451b96ef026f3bae573b7abf9b8",
+    "systems/terrain/terrain_generation/terrain_features.gd": "4b676a0db345a10e2ea09f42408014c0c590d250d9402f57bf4813372c43d3a6",
+    "systems/terrain/terrain_generation/terrain_height.gd": "f8f0df9ccbb44874742d0dde990c3a3167e92c0c6a49599c9e371bcefb97b043",
+    "systems/terrain/terrain_manager/terrain_chunk.gd": "1789cb408af0c92ad3b417902b77340897d85067754e28ece8636cb3f4f06a5b",
+    "systems/terrain/terrain_manager/terrain_manager.gd": "82f2516863b4a72f6daab5ce85d247be50b25de2a1ab80b3051d93633346a3fe",
+    "systems/ui/lobby.gd": "680c185c9c7ae4f8058b5cab69ba0cf5a99ae856825634a0ac5e820a1b12c53a",
+    "systems/world/world_generation/map_data.gd": "f00936a5c7dba9a6d604a7524faa4e24f1fbe79de4634a275a9ef12b4d476c77",
+    "systems/world/world_generation/world_config.gd": "b43c1aa7680d946b482734f462eab591092b369570f0c090665668c1b9492673",
+    "systems/world/world_manager/world.gd": "c0928e01ee9f2ca575ef9063720447b2383fb4e8a773dcdf030fdc1b64361800",
+    "systems/world/world_zones/zone.gd": "d78f6e332d8e69099ce89f4f48ac5418c92614a6574d3a9fd6c63622846c5212",
+    "tools/static_check.py": "9a5f575e000cda370123a2c5113b94d92f78afcc586ede5aae19dea80fb1790d",
+    "tools/verify_reorg.py": "80990b9c163db4984bfa7364dbcfabbb9f73187b21a921c45569424fc517ebbd",
+    "TEST_REPORT_v1_22.md": "b9edb7171e815ab1c5f77e1e23267838b620de9dbe629a83843564690c8e95c6"
+  },
+  "binary": {
+    "assets/weapons/pistol.glb": "57c84898eb661d59643318642f2c4b384cdff83e1cc175796c260990cb05151c"
+  }
+}

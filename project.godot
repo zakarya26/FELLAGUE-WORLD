@@ -1,0 +1,47 @@
+; Engine configuration file.
+; FELLAGUE STUDIOS — FELLAGUE WORLD game project.
+config_version=5
+
+[application]
+
+config/icon="res://icon.png"
+config/name="FELLAGUE WORLD"
+run/main_scene="res://scenes/main/lobby.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+AuthClient="*res://systems/network/auth_client.gd"
+NetSession="*res://systems/network/network_session.gd"
+MatchmakingClient="*res://systems/network/matchmaking_client.gd"
+GameplayReplication="*res://systems/network/gameplay_replication.gd"
+VehicleReplication="*res://systems/network/vehicle_network_replication.gd"
+VehicleCombatEffects="*res://systems/network/vehicle_combat_effects.gd"
+VehicleAudioRuntime="*res://systems/network/vehicle_audio_runtime.gd"
+VehicleHandlingRuntime="*res://systems/network/vehicle_handling_runtime.gd"
+VehicleTerrainEffects="*res://systems/network/vehicle_terrain_effects_runtime.gd"
+VehicleCrashPhysics="*res://systems/network/vehicle_crash_physics_runtime.gd"
+VehicleStructuralDamage="*res://systems/network/vehicle_structural_damage_runtime.gd"
+VehicleRepairRuntime="*res://systems/network/vehicle_repair_runtime.gd"
+VehicleGarageRuntime="*res://systems/network/vehicle_garage_runtime.gd"
+VehicleGarageAPI="*res://systems/network/vehicle_garage_api.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055, 0.067, 0.082, 1)
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+3d/default_gravity=9.8

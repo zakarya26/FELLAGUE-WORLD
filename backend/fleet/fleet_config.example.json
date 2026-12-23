@@ -1,0 +1,154 @@
+{
+  "godot_binary": "godot",
+  "project_path": "/srv/fellague/FELLAGUE_WORLD",
+  "log_directory": "/var/log/fellague/matches",
+  "state_file": "/var/lib/fellague-fleet/state.json",
+  "journal_file": "/var/lib/fellague-fleet/events.jsonl",
+  "global_region_directory": {
+    "public_endpoint": "/v1/regions",
+    "cache_control": "no-store",
+    "policy": "Return configured region metadata only; clients measure their own RTT and choose the best reachable endpoint. No fixed region count."
+  },
+  "listen_note": "Bind fleet API to private interface; expose only through HTTPS reverse proxy/VPN.",
+  "startup_grace_seconds": 15,
+  "restart": {
+    "max_restarts": 2,
+    "backoff_seconds": 3
+  },
+  "regions": {
+    "mena": {
+      "public_host": "SET_REAL_MENA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20
+    },
+    "europe": {
+      "public_host": "SET_REAL_EUROPE_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20
+    },
+    "north_america": {
+      "public_host": "SET_NA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "North America",
+      "short_name": "NORTH_AMERICA"
+    },
+    "south_america": {
+      "public_host": "SET_SA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "South America",
+      "short_name": "SOUTH_AMERICA"
+    },
+    "south_asia": {
+      "public_host": "SET_SASIA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "South Asia",
+      "short_name": "SOUTH_ASIA"
+    },
+    "east_asia": {
+      "public_host": "SET_EASIA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "East Asia",
+      "short_name": "EAST_ASIA"
+    },
+    "southeast_asia": {
+      "public_host": "SET_SEASIA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "Southeast Asia",
+      "short_name": "SE_ASIA"
+    },
+    "oceania": {
+      "public_host": "SET_OCEANIA_DNS",
+      "port_start": 24580,
+      "port_end": 24679,
+      "max_instances": 20,
+      "display_name": "Oceania",
+      "short_name": "OCEANIA"
+    }
+  },
+  "server_environment": {
+    "mena": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_MENA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_MENA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_MENA_AUTH_SECRET"
+    },
+    "europe": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_EUROPE_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_EUROPE_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_EUROPE_AUTH_SECRET"
+    },
+    "north_america": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_NA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_NA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_NA_AUTH_SECRET"
+    },
+    "south_america": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_SA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_SA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_SA_AUTH_SECRET"
+    },
+    "south_asia": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_SASIA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_SASIA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_SASIA_AUTH_SECRET"
+    },
+    "east_asia": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_EASIA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_EASIA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_EASIA_AUTH_SECRET"
+    },
+    "southeast_asia": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_SEASIA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_SEASIA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_SEASIA_AUTH_SECRET"
+    },
+    "oceania": {
+      "FELLAGUE_PROGRESS_API_URL": "https://SET_SET_OCEANIA_AUTH_HOST",
+      "FELLAGUE_INTERNAL_API_KEY": "SET_SET_OCEANIA_SECRET",
+      "FELLAGUE_AUTH_SECRET": "SET_SET_OCEANIA_AUTH_SECRET"
+    }
+  },
+  "admission": {
+    "max_load_per_cpu": 2.5,
+    "min_available_memory_bytes": 1073741824
+  },
+  "reservation_ttl_seconds": 120,
+  "regional_failover": {
+    "enabled": true,
+    "failure_threshold": 3,
+    "probe_cooldown_seconds": 30
+  },
+  "capacity_planning": {
+    "target_players_per_match": 45,
+    "minimum_active_matches": 0,
+    "policy_note": "Read-only demand recommendations. No automatic scale-down, match termination, or cross-region migration. Existing matches are never moved."
+  },
+  "match_performance": {
+    "max_rss_mb": 2048,
+    "max_threads": 256,
+    "policy_note": "Degraded matches are excluded from new-player assignments; existing players are not forcibly migrated."
+  },
+  "global_region_policy": {
+    "player_region_selection": "automatic_latency_then_manual_override",
+    "region_isolation": "account_and_match tokens are bound to selected region",
+    "cross_region_migration": false,
+    "note": "All configured regions are worldwide entry points. Deploy each region independently; unconfigured regions are not live."
+  },
+  "global_play_entry": {
+    "public_endpoint": "/v1/play",
+    "client_flow": "One Play button; send the authenticated bearer token; do not ask the player to choose a region, host, port, or match.",
+    "routing": "Expose one global HTTPS ingress in front of regional fleet gateways. Route new sessions to a healthy nearby region using deployment-level latency/health routing; each regional fleet then selects the match automatically.",
+    "existing_account_region_policy": "The current regional JWT remains region-bound. Do not move an existing account or active match across regions; global account/identity federation is a separate deployment milestone."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "v1.20",
+  "purpose": "Pin intentional cumulative text-file evolution since the original directory reorganisation. A changed hash is an audit failure and must be reviewed in the next release.",
+  "files": {
+    "documentation/WORLD_SYSTEM.md": "acfce47eade119fd6ed62d26a22d1cf4cb53407d16b9c8b5f57529b8d46012c9",
+    "scripts/core/game.gd": "66eb2488eb0141161b07f5ad0810b533d1b0bbbc85bb4094e6ca1dd84dc3f59f",
+    "systems/character/player/actor.gd": "d88cbb2f2075f8269e57d83034ceff3f50fcc0cf55fdc7dc5eab4bda4a579027",
+    "systems/controls/mobile/touch_controls.gd": "12b874289bb4913c32984a2e4aba35e6292493fd5829a93d5d9af2c79d44c36b",
+    "systems/optimization/settings.gd": "de93c4e45db5ddabed531d67dea31117fc7aba900784ee6de77c15e3784904bb",
+    "systems/terrain/terrain_generation/terrain_features.gd": "7b8bb1342ba1685c3139d141b62acf4de624172abc04b7532bd0ab2008b4aca7",
+    "systems/terrain/terrain_generation/terrain_height.gd": "2c97044fee476727d4754928f0be7a8cb730461f7b081da95499a7cd61abbb50",
+    "systems/terrain/terrain_manager/terrain_chunk.gd": "87de5af95b9c004de852cce8b39ad0e282d81c0180be9bc250cb50d6b4a966eb",
+    "systems/terrain/terrain_manager/terrain_manager.gd": "82f2516863b4a72f6daab5ce85d247be50b25de2a1ab80b3051d93633346a3fe",
+    "systems/ui/lobby.gd": "793b942c50c016f6b1fe29bbafad14e8640f82c143e27b8e30889025503c091c",
+    "systems/world/world_generation/map_data.gd": "f00936a5c7dba9a6d604a7524faa4e24f1fbe79de4634a275a9ef12b4d476c77",
+    "systems/world/world_generation/world_config.gd": "b43c1aa7680d946b482734f462eab591092b369570f0c090665668c1b9492673",
+    "systems/world/world_manager/world.gd": "c0928e01ee9f2ca575ef9063720447b2383fb4e8a773dcdf030fdc1b64361800",
+    "systems/world/world_zones/zone.gd": "9701d396fde14dc0b5fc01ca69b287291dd5fb9063ebfba71d07f1a39db7ae24",
+    "tools/static_check.py": "07f4c087c0e5acbb3ae8fa5e4d855670308114a7e6dd8acb2f569f14e60e7023"
+  }
+}

@@ -1,0 +1,22 @@
+# Python bytecode and interpreter caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python test and static-analysis caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Godot generated editor/import cache
+.godot/
+
+# Editor swap and temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# Generated validation logs
+/godot-validation.*.log

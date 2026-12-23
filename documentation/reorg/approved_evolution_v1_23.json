@@ -1,0 +1,23 @@
+{
+  "version": "v1.27",
+  "purpose": "Pin v1.27 mobile-safe dynamic Antarctic wind and snowfall refinements while preserving prior cumulative evolution.",
+  "files": {
+    "documentation/WORLD_SYSTEM.md": "341154c7fd50f2847398d0f61f41d887c14e405c4800a5ed2fefd170ac05408a",
+    "scripts/core/game.gd": "475f8f31665a604d5accf8d1b3018a30d0d49e244e5a66e9b75f1189c595c3c0",
+    "systems/character/player/actor.gd": "d88cbb2f2075f8269e57d83034ceff3f50fcc0cf55fdc7dc5eab4bda4a579027",
+    "systems/controls/mobile/touch_controls.gd": "12b874289bb4913c32984a2e4aba35e6292493fd5829a93d5d9af2c79d44c36b",
+    "systems/optimization/settings.gd": "92c07aae1f4d950fed045dbd9872fddf328dc13b201340156ec51b94a83a3828",
+    "systems/terrain/terrain_generation/terrain_features.gd": "4b676a0db345a10e2ea09f42408014c0c590d250d9402f57bf4813372c43d3a6",
+    "systems/terrain/terrain_generation/terrain_height.gd": "d90704efb21fe181846e306cce1eb1ca80b1bbd58c63ec2d7bd57f013c3323d2",
+    "systems/terrain/terrain_manager/terrain_chunk.gd": "1789cb408af0c92ad3b417902b77340897d85067754e28ece8636cb3f4f06a5b",
+    "systems/terrain/terrain_manager/terrain_manager.gd": "82f2516863b4a72f6daab5ce85d247be50b25de2a1ab80b3051d93633346a3fe",
+    "systems/ui/lobby.gd": "793b942c50c016f6b1fe29bbafad14e8640f82c143e27b8e30889025503c091c",
+    "systems/world/world_generation/map_data.gd": "f00936a5c7dba9a6d604a7524faa4e24f1fbe79de4634a275a9ef12b4d476c77",
+    "systems/world/world_generation/world_config.gd": "b43c1aa7680d946b482734f462eab591092b369570f0c090665668c1b9492673",
+    "systems/world/world_manager/world.gd": "c0928e01ee9f2ca575ef9063720447b2383fb4e8a773dcdf030fdc1b64361800",
+    "systems/world/world_zones/zone.gd": "256ddbc3bc8fc03ab5d3b4cee5e06e01a3cb33feaabd473174adb3b10fa90c6f",
+    "tools/static_check.py": "edeb97d50e197bdaa5c78e457aae5d26e8fc0ac3acd6d53e604b04fb4aadf874",
+    "tools/verify_reorg.py": "875ece5edd5bbcb917ce7797e73171bf4d7c2bebef193d8dc5a939a7ff00b8de",
+    "TEST_REPORT_v1_22.md": "b9edb7171e815ab1c5f77e1e23267838b620de9dbe629a83843564690c8e95c6"
+  }
+}

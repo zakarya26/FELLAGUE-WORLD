@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/spectator/spectator_replay_world.gd" id="1"]
+
+[node name="SpectatorReplayWorld" type="Node3D"]
+script = ExtResource("1")
