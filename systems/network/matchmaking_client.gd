@@ -16,6 +16,38 @@ var _access_token: String = ""
 var _request_kind: String = "queue"
 var _has_reservation: bool = false
 
+static func _valid_server_host(host: String) -> bool:
+	var value := host.strip_edges()
+	if value.is_empty() or value.length() > 253:
+		return false
+	if value.contains(" ") or value.contains("\t") or value.contains("\n") or value.contains("/") or value.contains("@") or value.contains("?") or value.contains("#"):
+		return false
+	if value.begins_with("http:") or value.begins_with("https:"):
+		return false
+	if value.is_valid_ip_address():
+		return true
+	if value.to_lower() == "localhost":
+		return true
+	if not value.contains(".") and not value.contains(":"):
+		return false
+	if value.contains(":"):
+		# Bracketed and unbracketed IPv6 addresses are accepted only as valid IPs.
+		return false
+	for label: String in value.split("."):
+		if label.is_empty() or label.length() > 63 or label.begins_with("-") or label.ends_with("-"):
+			return false
+		for ch: String in label:
+			if not ((ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "-"):
+				return false
+	return true
+
+static func _valid_allocation_port(value: Variant) -> bool:
+	if typeof(value) == TYPE_BOOL:
+		return false
+	if typeof(value) != TYPE_INT:
+		return false
+	return int(value) >= 1 and int(value) <= 65535
+
 func _ready() -> void:
 	_request = HTTPRequest.new()
 	_request.timeout = 15.0
@@ -108,7 +140,9 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 			matchmaking_finished.emit(false, reason, {})
 		return
 	var allocation: Dictionary = parsed
-	if str(allocation.get("region", "")) != _region_id or str(allocation.get("host", "")).is_empty():
+	var host := str(allocation.get("host", "")).strip_edges()
+	var port_is_valid := _valid_allocation_port(allocation.get("port", null))
+	if str(allocation.get("region", "")).strip_edges() != _region_id or not _valid_server_host(host) or not port_is_valid:
 		if _request_kind == "reconnect":
 			reconnect_finished.emit(false, "استجابة استرجاع المباراة غير صالحة أو تخص منطقة أخرى.", {})
 		else:

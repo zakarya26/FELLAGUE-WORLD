@@ -16,7 +16,14 @@ class GlobalMatchmakingFleetTests(unittest.TestCase):
         self.calls=[]
         def reserve(identity, server, request_id):
             self.calls.append((identity,server['server_id'],request_id))
-            return 201, {'match_id':'match_12345678','join_token':'short-lived','server_secret':'never-leak'}
+            return 201, {
+                'match_id':'match_12345678',
+                'region':server['region'],
+                'host':'127.0.0.1',
+                'port':29000,
+                'join_token':'short-lived',
+                'server_secret':'never-leak',
+            }
         self.fleet=GlobalMatchmakingFleet(self.registry,reserve,max_players_per_server=100,max_matches_per_server=5)
     def tearDown(self): self.tmp.cleanup()
     def add(self,sid,region,players=0,matches=0,latency=20,state='ready'):
@@ -42,6 +49,20 @@ class GlobalMatchmakingFleetTests(unittest.TestCase):
         self.fleet.reserve_match=lambda *args:(503,{'error':'full'})
         status,data=self.fleet._make_admitter('zone')({'global_subject':'p'},'request_123456')
         self.assertEqual(status,503); self.assertEqual(data['error'],'full')
+    def test_malformed_successful_reservation_is_rejected(self):
+        self.add('s1','zone')
+        cases = (
+            {'match_id':'match_12345678','region':'other','host':'127.0.0.1','port':29000},
+            {'match_id':'match_12345678','region':'zone','host':'','port':29000},
+            {'match_id':'match_12345678','region':'zone','host':'127.0.0.1','port':0},
+            {'match_id':'match_12345678','region':'zone','host':'https://bad.example','port':29000},
+        )
+        for payload in cases:
+            with self.subTest(payload=payload):
+                self.fleet.reserve_match=lambda *args,payload=payload:(201,payload)
+                status,data=self.fleet._make_admitter('zone')({'global_subject':'p'},'request_123456')
+                self.assertEqual(status,502)
+                self.assertTrue(data.get('invalid_reservation_response'))
     def test_stale_server_is_removed_from_candidates(self):
         self.add('s1','zone'); self.clock.advance(31)
         self.assertEqual(self.fleet.region_catalog()['regions'],[])

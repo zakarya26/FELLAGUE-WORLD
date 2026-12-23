@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 def backup(source: Path, destination_dir: Path, keep: int = 14) -> Path:
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 1:
+        raise ValueError("keep must be a positive integer")
     if not source.is_file():
         raise SystemExit(f"Database does not exist: {source}")
     destination_dir.mkdir(parents=True, exist_ok=True)
@@ -22,8 +24,11 @@ def backup(source: Path, destination_dir: Path, keep: int = 14) -> Path:
             raise SystemExit(f"Backup integrity check failed: {result}")
     os.chmod(temporary, 0o600)
     temporary.replace(target)
-    backups = sorted(destination_dir.glob(f"{source.stem}_*.sqlite3"), key=lambda p: p.stat().st_mtime, reverse=True)
-    for old in backups[max(1, keep):]:
+    # Backup timestamps use nanosecond-suffix UTC names. Sort by name rather than
+    # mtime: rapid backups can share the same filesystem timestamp resolution,
+    # and mtime sorting would silently retain a stale oldest copy.
+    backups = sorted(destination_dir.glob(f"{source.stem}_*.sqlite3"), key=lambda p: p.name, reverse=True)
+    for old in backups[keep:]:
         old.unlink(missing_ok=True)
     return target
 

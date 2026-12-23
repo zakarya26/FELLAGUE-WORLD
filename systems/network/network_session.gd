@@ -245,9 +245,11 @@ func connect_to_matchmaking(address: String, port: int = DEFAULT_PORT, region_id
 	if RegionDirectory.get_region(selected_region_id).is_empty():
 		return ERR_INVALID_PARAMETER
 	server_address = address.strip_edges()
-	if server_address.is_empty():
+	if not MatchmakingClient._valid_server_host(server_address):
 		return ERR_INVALID_PARAMETER
-	listen_port = clampi(port, 1, 65535)
+	if port < 1 or port > 65535:
+		return ERR_INVALID_PARAMETER
+	listen_port = port
 	var client := ENetMultiplayerPeer.new()
 	var err := client.create_client(server_address, listen_port)
 	if err != OK:

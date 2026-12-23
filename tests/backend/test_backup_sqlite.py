@@ -12,6 +12,17 @@ spec.loader.exec_module(backup_module)
 
 
 class SQLiteBackupTests(unittest.TestCase):
+    def test_keep_must_be_positive_integer(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "accounts.sqlite3"
+            with sqlite3.connect(source):
+                pass
+            for keep in (0, -1, True, 1.5):
+                with self.subTest(keep=keep):
+                    with self.assertRaises(ValueError):
+                        backup_module.backup(source, root / "backups", keep)
+
     def test_backup_integrity_permissions_and_retention(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

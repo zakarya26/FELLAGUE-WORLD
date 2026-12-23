@@ -8,6 +8,7 @@ idempotent for request_id; this module never fabricates a successful match.
 from __future__ import annotations
 
 import math
+import ipaddress
 import re
 from collections import defaultdict
 from typing import Callable
@@ -50,6 +51,48 @@ class GlobalMatchmakingFleet:
             result.append(dict(row))
         return result
 
+    @staticmethod
+    def _valid_allocation_host(host: object) -> bool:
+        if not isinstance(host, str):
+            return False
+        value = host.strip()
+        if not value or len(value) > 253 or any(char.isspace() for char in value):
+            return False
+        if any(token in value for token in ("://", "/", "@", "?", "#")):
+            return False
+        try:
+            address = ipaddress.ip_address(value)
+            return not address.is_unspecified
+        except ValueError:
+            pass
+        if value.lower() == "localhost":
+            return True
+        if len(value) > 253:
+            return False
+        labels = value.split(".")
+        if len(labels) < 1:
+            return False
+        for label in labels:
+            if not label or len(label) > 63 or label.startswith("-") or label.endswith("-"):
+                return False
+            if not re.fullmatch(r"[A-Za-z0-9-]+", label):
+                return False
+        return True
+
+    @staticmethod
+    def _valid_allocation(payload: dict, server: dict) -> tuple[bool, str]:
+        match_id = payload.get("match_id")
+        if not isinstance(match_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", match_id):
+            return False, "invalid_match_id"
+        if payload.get("region") != server["region"]:
+            return False, "region_mismatch"
+        if not GlobalMatchmakingFleet._valid_allocation_host(payload.get("host")):
+            return False, "invalid_host"
+        port = payload.get("port")
+        if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+            return False, "invalid_port"
+        return True, ""
+
     def region_catalog(self):
         groups = defaultdict(list)
         for server in self._eligible():
@@ -87,12 +130,17 @@ class GlobalMatchmakingFleet:
                 except Exception:
                     status, payload = 503, {"error": "reservation_unavailable"}
                 if status in (200, 201) and isinstance(payload, dict):
+                    valid, validation_error = self._valid_allocation(payload, server)
+                    if not valid:
+                        status, payload = 502, {"error": validation_error,
+                                                "invalid_reservation_response": True}
+                    else:
                     # Never return private registry data or server secrets.
-                    safe = {k: v for k, v in payload.items() if k not in {
-                        "server_secret", "bootstrap_token", "provider_token", "internal_host",
-                        "ranked_candidates", "server_credentials"}}
-                    safe.setdefault("server_id", server["server_id"])
-                    return status, safe
+                        safe = {k: v for k, v in payload.items() if k not in {
+                            "server_secret", "bootstrap_token", "provider_token", "internal_host",
+                            "ranked_candidates", "server_credentials"}}
+                        safe.setdefault("server_id", server["server_id"])
+                        return status, safe
                 last = (status, payload if isinstance(payload, dict) else {"error": "invalid_reservation_response"})
                 if status not in retryable:
                     return last
