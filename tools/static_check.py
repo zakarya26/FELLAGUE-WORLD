@@ -384,8 +384,12 @@ check("wind gust direction changes gradually instead of remaining static", "_win
 check("wind gusts drive snowfall drift without increasing particle count", "snow.direction = Vector3(_wind_direction.x, -1.0, _wind_direction.y).normalized()" in game_src and "snow.gravity = Vector3(_wind_direction.x, -0.08, _wind_direction.y)" in game_src and "snow.amount = [200, 450, 900][_quality]" in game_src, "wind-driven snow drift missing")
 
 # ---------------------------------------------------------------- 7. animations linked
-_b = open("assets/characters/player/body.glb", "rb").read()
-clips = {a["name"] for a in json.loads(_b[20:20 + struct.unpack("<I", _b[12:16])[0]])["animations"]}
+character_src = raw[P("fellague_character.gd")]
+body_scene_match = re.search(r'const BODY_SCENE: PackedScene = preload\("res://([^"]+)"\)', character_src)
+active_body = body_scene_match.group(1) if body_scene_match else ""
+check("active character animation asset exists", bool(active_body) and os.path.isfile(active_body), active_body)
+_b = open(active_body, "rb").read() if active_body and os.path.isfile(active_body) else b""
+clips = {a["name"] for a in json.loads(_b[20:20 + struct.unpack("<I", _b[12:16])[0]])["animations"]} if _b else set()
 actor_src = raw[P("actor.gd")]
 asked = set(re.findall(r'_(?:play|one_shot|action)\(&"(\w+)"', actor_src))
 for line in actor_src.split("\n"):
@@ -394,11 +398,13 @@ poses = set(re.findall(r'"pose": "(\w+_)"', raw[P("weapons.gd")])) | {"Rifle_"}
 asked |= {p + s for p in poses for s in re.findall(r'prefix \+ \(?"([A-Z]\w+)"', actor_src) + ["Right"]}
 asked |= set(re.findall(r'&"(\w+)"', re.search(r"const LOOPING[^=]*= \[(.*?)\n\]", raw[P("fellague_character.gd")], re.S).group(1)))
 expected = set(json.loads(re.search(r"const EXPECTED := (\[[^\]]*\])", read("tests/animation/animation_test.gd")).group(1)))
-fallbacks = dict(re.findall(r'&"(\w+)": &"(\w+)"', re.search(r"const ACTION_FALLBACKS := \{(.*?)\n\}", raw[P("fellague_character.gd")], re.S).group(1)))
+fallback_match = re.search(r"const ACTION_FALLBACKS := \{(.*?)\n\}", character_src, re.S)
+fallbacks = dict(re.findall(r'&"(\w+)": &"(\w+)"', fallback_match.group(1))) if fallback_match else {}
 resolved_asked = (asked - set(fallbacks)) | set(fallbacks.values())
-check(f"every requested animation resolves to a body.glb clip ({len(resolved_asked)})", resolved_asked <= clips, str(sorted(resolved_asked - clips)))
-check("every action alias resolves to an existing gameplay clip", bool(fallbacks) and all(target in clips for target in fallbacks.values()), str(fallbacks))
-check(f"body.glb keeps all expected clips ({len(expected)})", expected <= clips, str(sorted(expected - clips)))
+check(f"every requested animation resolves to the active character clip ({len(resolved_asked)})", resolved_asked <= clips, str(sorted(resolved_asked - clips)))
+action_aliases = set(json.loads(re.search(r"const ACTION_ALIASES := (\[[^\]]*\])", read("tests/animation/animation_test.gd")).group(1)))
+check("all six Mixamo clips are native animations, not fallbacks", action_aliases <= clips and not (action_aliases & set(fallbacks)), str(sorted(action_aliases - clips)))
+check(f"active character asset keeps every expected clip ({len(expected)})", expected <= clips, str(sorted(expected - clips)))
 
 # ---------------------------------------------------------------- 8. no sinking
 check("distant base is cut away under the streamed ground", "_update_base_hole()" in raw[P("terrain_manager.gd")] and "discard" in read("systems/terrain/terrain_manager/antarctic_surface.gdshader"), "")

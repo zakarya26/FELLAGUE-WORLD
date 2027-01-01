@@ -308,7 +308,9 @@ func _on_remote_pose_updated(peer_id: int, position: Vector3, yaw: float, pitch:
 	remote.yaw = yaw
 	remote.pitch = pitch
 	remote.alive = alive
-	remote.body.visible = alive
+	remote.body.visible = true
+	if not alive and remote._clip != &"Standing_Death_Forward":
+		remote._one_shot(&"Standing_Death_Forward")
 
 func _on_remote_animation_state_updated(peer_id: int, stance: int, aiming: bool, locomotion_state: int, horizontal_speed: float, vertical_speed: float) -> void:
 	var remote: Actor = remote_players.get(peer_id) as Actor

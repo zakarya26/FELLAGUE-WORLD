@@ -49,6 +49,19 @@ class GodotCharacterAnimationHitboxSyncV3082ContractTests(unittest.TestCase):
         self.assertIn("GameplayReplication.remote_animation_state_updated.connect(_on_remote_animation_state_updated)", self.game)
         self.assertIn("remote.apply_network_animation_state", self.game)
 
+    def test_retargeted_crouch_and_stop_clips_follow_remote_movement_state(self):
+        method = self.actor[self.actor.index("func apply_network_animation_state"):self.actor.index("func _physics_process", self.actor.index("func apply_network_animation_state"))]
+        self.assertIn('&"Pistol_Kneeling_Idle"', method)
+        self.assertIn('&"Rifle_Run_To_Stop"', method)
+        self.assertIn("_network_stop_until_msec", method)
+
+    def test_remote_death_plays_the_retargeted_death_clip_instead_of_hiding_the_model(self):
+        pose_handler = self.game[self.game.index("func _on_remote_pose_updated"):self.game.index("func _on_remote_animation_state_updated")]
+        self.assertIn("remote.body.visible = true", pose_handler)
+        self.assertIn('remote._one_shot(&"Standing_Death_Forward")', pose_handler)
+        animation_method = self.actor[self.actor.index("func apply_network_animation_state"):self.actor.index("func _physics_process", self.actor.index("func apply_network_animation_state"))]
+        self.assertIn("or not alive", animation_method)
+
     def test_remote_animation_uses_loadout_pose_and_does_not_restart_same_clip(self):
         self.assertIn('String(current_def().get("pose", "Rifle_"))', self.actor)
         self.assertIn('if clip != _network_animation_clip:', self.actor)
