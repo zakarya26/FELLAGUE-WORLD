@@ -36,6 +36,9 @@ intermediate exports; only `body.retargeted.glb` is the active candidate.
   vertices or bounds above 4 m were found.
 - Python backend suite: 855 passed, 20 subtests passed.
 - `tools/static_check.py`: 439 passed; `git diff --check` passed.
+- `tools/verify_reorg.py` was attempted but did not pass (9 failures). The
+  failures concern stale historical audit assumptions, pre-existing scene and
+  callback issues, and empty `.git` folders; this check is not a pass.
 
 ## Remaining limitations
 
