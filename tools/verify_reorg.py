@@ -106,14 +106,18 @@ j, _ = load("assets/characters/player/body.glb")
 names = [a["name"] for a in j["animations"]]
 check("body.glb still has 57 animations", len(names) == 57 and len(set(names)) == 57, str(len(names)))
 check("body.glb is byte-identical to the original", sha("assets/characters/player/body.glb") == before["assets/mobile/body.glb"], "")
+character_src = open("systems/character/skeleton/fellague_character.gd", encoding="utf-8").read()
+body_scene_match = re.search(r'const BODY_SCENE: PackedScene = preload\("res://([^"]+)"\)', character_src)
+active_body_path = body_scene_match.group(1) if body_scene_match else ""
+active_names = [a["name"] for a in load(active_body_path)[0]["animations"]] if active_body_path else []
 used = set()
 for p in gd:
     used |= set(re.findall(r'&"([A-Z]\w+)"', open(p, encoding="utf-8").read()))
 used = {u for u in used if u in names or u.startswith(("Rifle_", "Pistol_", "Draw_", "Jump", "Crawl", "Prone", "Stand", "Walk", "Run", "Crouch"))}
-check("every animation named in code exists in body.glb", used <= set(names), str(sorted(used - set(names))))
+check("every animation named in code exists in the active character asset", bool(active_names) and used <= set(active_names), str(sorted(used - set(active_names))))
 dyn = [pre + s for pre in ("Rifle_", "Pistol_") for s in ("Idle", "Walk", "Run", "Back", "Left", "Right")]
 check("prefix + gait animations exist for both poses", all(d in names for d in dyn), str([d for d in dyn if d not in names]))
-check("looping list only names real animations", set(re.findall(r'&"(\w+)"', re.search(r"const LOOPING.*?\]", open("systems/character/skeleton/fellague_character.gd", encoding="utf-8").read(), re.S).group(0))) <= set(names), "")
+check("looping list only names real animations", set(re.findall(r'&"(\w+)"', re.search(r"const LOOPING.*?\]", character_src, re.S).group(0))) <= set(active_names), "")
 
 # 7. one of everything
 classes = {}

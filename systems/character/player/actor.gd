@@ -89,6 +89,7 @@ var _bloom: float = 0.0
 var _shot_number: int = 0
 var _clip: StringName = &""
 var _network_animation_clip: StringName = &""
+var _network_stop_until_msec: int = 0
 var _reloading: bool = false
 var _vault_from: Vector3
 var _vault_to: Vector3
@@ -682,11 +683,14 @@ func _play(clip: StringName, rate: float = 1.0) -> void:
 ## Apply only the coarse animation state derived and replicated by the server.
 ## Clients never submit clip names or animation timing to influence hit validation.
 func apply_network_animation_state(remote_stance: int, remote_aiming: bool, locomotion_state: int, horizontal_speed: float, vertical_speed: float) -> void:
-	if body == null or not is_instance_valid(body) or body.animation_player == null or net_id == multiplayer.get_unique_id():
+	if body == null or not is_instance_valid(body) or body.animation_player == null or net_id == multiplayer.get_unique_id() or not alive:
 		return
 	stance = clampi(remote_stance, Stance.STAND, Stance.PRONE)
 	aiming = remote_aiming
 	var safe_speed := clampf(horizontal_speed, 0.0, 12.0)
+	if _network_animation_clip == &"Rifle_Run_To_Stop" and safe_speed <= 0.55 and Time.get_ticks_msec() < _network_stop_until_msec:
+		return
+	_network_stop_until_msec = 0
 	var clip: StringName = &"Stand_Idle"
 	var prefix := String(current_def().get("pose", "Rifle_")) if slot >= 0 else ""
 	if locomotion_state == 2:
@@ -694,9 +698,12 @@ func apply_network_animation_state(remote_stance: int, remote_aiming: bool, loco
 	elif stance == Stance.PRONE:
 		clip = &"Crawl_Forward" if safe_speed > 0.55 else &"Prone_Idle"
 	elif stance == Stance.CROUCH:
-		clip = &"Crouch_Walk" if safe_speed > 0.55 else &"Crouch"
+		clip = &"Crouch_Walk" if safe_speed > 0.55 else (&"Pistol_Kneeling_Idle" if slot >= 0 and prefix == "Pistol_" else &"Crouch")
 	elif safe_speed <= 0.55:
-		clip = (&"Aim" if aiming else &"Stand_Idle") if slot < 0 else (StringName(prefix + "Idle") if not aiming else (&"Pistol_Aim" if prefix == "Pistol_" else &"Aim"))
+		if slot >= 0 and prefix == "Rifle_" and _network_animation_clip == &"Rifle_Run":
+			clip = &"Rifle_Run_To_Stop"
+		else:
+			clip = (&"Aim" if aiming else &"Stand_Idle") if slot < 0 else (StringName(prefix + "Idle") if not aiming else (&"Pistol_Aim" if prefix == "Pistol_" else &"Aim"))
 	elif safe_speed >= 5.0:
 		clip = &"Unarmed_Run_Forward" if slot < 0 else StringName(prefix + "Run")
 	elif safe_speed >= 2.0:
@@ -706,6 +713,8 @@ func apply_network_animation_state(remote_stance: int, remote_aiming: bool, loco
 	if clip != _network_animation_clip:
 		_network_animation_clip = clip
 		body.play_character_animation(clip, 0.12)
+		if clip == &"Rifle_Run_To_Stop":
+			_network_stop_until_msec = Time.get_ticks_msec() + roundi(body.animation_length(clip) * 1000.0)
 	body.animation_player.speed_scale = clampf(safe_speed / 3.5, 0.75, 1.35) if locomotion_state == 1 else 1.0
 
 func _physics_process(delta: float) -> void:
@@ -991,7 +1000,7 @@ func _animate(speed: float) -> void:
 		_play(crouch_clip, speed / 1.0 if moving else 1.0)
 	elif not moving:
 		if slot >= 0 and prefix == "Rifle_" and _clip == &"Rifle_Run":
-			_play(&"Rifle_Run_To_Stop")
+			_one_shot(&"Rifle_Run_To_Stop")
 		elif aiming or shooting > 0.0:
 			_play(&"Pistol_Aim" if prefix == "Pistol_" else &"Aim")
 		else:

@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## Reusable FELLAGUE assembly: body modules, head modules, clothing and sockets.
 ## The model faces +Z. Every part stays an independent resource.
 
-const BODY_SCENE: PackedScene = preload("res://assets/characters/player/body.glb")
+const BODY_SCENE: PackedScene = preload("res://assets/characters/player/body.retargeted.glb")
 const HEAD_SCENE: PackedScene = preload("res://assets/characters/player/head.glb")
 const BreathingModifier = preload("res://systems/character/animation/breathing_modifier.gd")
 const GARMENTS := {
@@ -13,17 +13,6 @@ const GARMENTS := {
 	&"boots": preload("res://assets/characters/clothing/boots.glb"),
 }
 const BODY_MODULES := 15
-## The supplied FBX clips use a Mixamo rig, while this character uses an anatomical
-## 183-bone rig. Until the FBX clips are retargeted in the editor, these safe
-## in-project clips provide working gameplay equivalents rather than broken tracks.
-const ACTION_FALLBACKS := {
-	&"Jump_Up": &"Jump_Ascend",
-	&"Rifle_Run_To_Stop": &"Rifle_Idle",
-	&"Standing_Death_Forward": &"Prone_Enter",
-	&"Pistol_Kneeling_Idle": &"Pistol_Aim",
-	&"Unarmed_Run_Forward": &"Sprint",
-	&"Brutal_Assassination": &"Punch",
-}
 const SOCKETS := {
 	&"right_hand": "r_capitate",
 	&"left_hand": "l_capitate",
@@ -36,7 +25,9 @@ const LOOPING: Array[StringName] = [
 	&"Turn_Left", &"Turn_Right", &"Jump_Apex", &"Jump_Descend", &"Fall", &"Squat_Idle",
 	&"Crouch", &"Crouch_Walk", &"Prone_Idle", &"Crawl_Forward", &"Crawl_Backward",
 	&"Crawl_Idle", &"Crawl_Turn_Left", &"Crawl_Turn_Right", &"Aim", &"Sit",
-	&"Hands_To_Waist", &"Hands_Forward_Hold", &"Rifle_Idle", &"Rifle_Walk", &"Rifle_Run", &"Skydive", &"Chute", &"Pistol_Idle", &"Pistol_Walk", &"Pistol_Run", &"Pistol_Back", &"Pistol_Left", &"Pistol_Right", &"Pistol_Aim", &"Rifle_Back", &"Rifle_Left", &"Rifle_Right",
+	&"Hands_To_Waist", &"Hands_Forward_Hold", &"Rifle_Idle", &"Rifle_Walk", &"Rifle_Run", &"Skydive", &"Chute",
+	&"Pistol_Idle", &"Pistol_Walk", &"Pistol_Run", &"Pistol_Back", &"Pistol_Left", &"Pistol_Right", &"Pistol_Aim",
+	&"Pistol_Kneeling_Idle", &"Unarmed_Run_Forward", &"Rifle_Back", &"Rifle_Left", &"Rifle_Right",
 ]
 
 signal character_assembled(body_module_count: int)
@@ -138,10 +129,7 @@ func _close_gaps() -> void:
 func resolve_animation_name(animation_name: StringName) -> StringName:
 	if animation_player == null:
 		return &""
-	if animation_player.has_animation(animation_name):
-		return animation_name
-	var fallback: StringName = StringName(ACTION_FALLBACKS.get(animation_name, &""))
-	return fallback if animation_player.has_animation(fallback) else &""
+	return animation_name if animation_player.has_animation(animation_name) else &""
 
 func play_character_animation(animation_name: StringName, blend: float = 0.18, speed: float = 1.0) -> bool:
 	var resolved := resolve_animation_name(animation_name)
@@ -198,7 +186,7 @@ func validate_hitbox_rig() -> bool:
 	var pelvis_y := skeleton.get_bone_global_rest(int(_bone_indices[&"Sacrum"])).origin.y
 	var foot_y := skeleton.get_bone_global_rest(int(_bone_indices[&"l_talus"])).origin.y
 	if head_y < 1.40 or head_y > 1.70 or chest_y < 1.25 or chest_y > 1.55:
-		push_error("Hitbox rig torso/head bind-pose calibration is outside approved bounds")
+		push_error("Hitbox rig torso/head calibration is outside bounds: head=%.3f chest=%.3f pelvis=%.3f foot=%.3f" % [head_y, chest_y, pelvis_y, foot_y])
 		return false
 	if pelvis_y < 0.80 or pelvis_y > 1.10 or foot_y < -0.05 or foot_y > 0.20:
 		push_error("Hitbox rig pelvis/foot bind-pose calibration is outside approved bounds")
